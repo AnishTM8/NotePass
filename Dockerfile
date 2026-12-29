@@ -23,6 +23,7 @@ RUN addgroup --system --gid 1001 nodejs \
   && chown -R nextjs:nodejs /data/uploads
 
 COPY --from=builder /app/public* ./public/
+COPY --from=builder --chown=nextjs:nodejs /app/db/migrations ./db/migrations
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
