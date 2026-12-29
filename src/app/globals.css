@@ -58,6 +58,18 @@ html.light .bg-slate-800\/80 {
   background-color: #e4e4e7 !important;
 }
 
+/* Light mode hover fix (keeps dark mode untouched) */
+html.light nav a:hover,
+html.light .hover\:bg-slate-800:hover,
+html.light .hover\:bg-slate-800\/80:hover {
+  background-color: #e4e4e7 !important;
+  color: #09090b !important;
+}
+
+html.light .hover\:text-white:hover {
+  color: #09090b !important;
+}
+
 html.light .border-slate-800,
 html.light .border-slate-700 {
   border-color: #d4d4d8 !important;

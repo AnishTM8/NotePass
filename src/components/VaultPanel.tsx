@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Archive,
   Clock,
@@ -10,7 +10,9 @@ import {
   KeyRound,
   Pencil,
   Plus,
+  Search,
   User,
+  X,
 } from "lucide-react";
 import { generateTotpCode, type TotpResult } from "@/lib/totp";
 
@@ -36,14 +38,21 @@ export function VaultPanel({
   companySlug,
   items,
   canEdit,
+  highlightId,
+  showSearch,
   onChanged,
 }: {
   scope: "company" | "personal";
   companySlug?: string;
   items: VaultMetadataItem[];
   canEdit: boolean;
+  highlightId?: string;
+  showSearch?: boolean;
   onChanged: () => void;
 }) {
+  const isSearchEnabled = showSearch ?? scope === "personal";
+  const [searchQuery, setSearchQuery] = useState("");
+
   const [revealed, setRevealed] = useState<Record<string, RevealedSecret>>({});
   const [totpById, setTotpById] = useState<Record<string, TotpResult | null>>(
     {}
@@ -68,6 +77,26 @@ export function VaultPanel({
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const filteredItems = useMemo(() => {
+    if (!isSearchEnabled) return items;
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return items;
+
+    return items.filter((item) => {
+      const inTitle = item.title.toLowerCase().includes(q);
+      const inUser = item.username_hint?.toLowerCase().includes(q) ?? false;
+      const inUrl = item.url?.toLowerCase().includes(q) ?? false;
+      const inTags = item.tags?.some((t) => t.toLowerCase().includes(q)) ?? false;
+      return inTitle || inUser || inUrl || inTags;
+    });
+  }, [items, isSearchEnabled, searchQuery]);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.getElementById(`vault-${highlightId}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [highlightId, filteredItems]);
 
   useEffect(() => {
     const entries = Object.entries(revealed).filter(([, sec]) =>
@@ -309,7 +338,7 @@ export function VaultPanel({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">
             {scope === "personal" ? "Personal Vault" : "Passwords"}
@@ -318,7 +347,34 @@ export function VaultPanel({
             AES-256-GCM encrypted. Human-form only — never exposed to AI.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex flex-wrap items-center gap-3">
+          {isSearchEnabled && (
+            <div className="relative w-64 sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSearchQuery("");
+                }}
+                placeholder="Search personal vault..."
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-9 pr-8 text-sm text-white placeholder:text-slate-500 focus:border-purple-500 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-2 text-slate-400 hover:text-white"
+                  aria-label="Clear personal vault search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
+
           {copiedMsg && (
             <span className="rounded bg-emerald-500/20 px-2.5 py-1 text-xs font-medium text-emerald-300">
               {copiedMsg}
@@ -336,13 +392,15 @@ export function VaultPanel({
         </div>
       </div>
 
-      {items.length === 0 ? (
+      {filteredItems.length === 0 ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-400">
-          No credentials stored yet.
+          {searchQuery.trim()
+            ? `No credentials matching "${searchQuery.trim()}".`
+            : "No credentials stored yet."}
         </div>
       ) : (
         <div className="grid gap-3">
-          {items.map((item) => {
+          {filteredItems.map((item) => {
             const secret = revealed[item.id];
             const showOtpQuickCopy = Boolean(item.has_otp || secret?.otpSecret);
             const totp = totpById[item.id];
@@ -350,7 +408,12 @@ export function VaultPanel({
             return (
               <div
                 key={item.id}
-                className="rounded-xl border border-slate-800 bg-slate-900 p-4"
+                id={`vault-${item.id}`}
+                className={`rounded-xl border bg-slate-900 p-4 ${
+                  highlightId === item.id
+                    ? "border-purple-500 ring-1 ring-purple-500/60"
+                    : "border-slate-800"
+                }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0 flex-1 space-y-1">
@@ -363,36 +426,36 @@ export function VaultPanel({
                           ? "personal"
                           : `min: ${item.min_role ?? "tech"}`}
                       </span>
-                      <div className="inline-flex items-center gap-1 pl-1">
+                      <div className="inline-flex items-center gap-2 pl-1">
                         {item.username_hint && (
                           <button
                             onClick={() =>
                               handleCopy(item.id, "username", item.username_hint!)
                             }
-                            className="rounded-md border border-slate-700 p-1 text-slate-300 hover:border-purple-500/60 hover:bg-slate-800 hover:text-purple-300"
+                            className="rounded-md border border-slate-700 p-2 text-slate-300 hover:border-purple-500/60 hover:bg-slate-800 hover:text-purple-300"
                             title={`Copy username (${item.username_hint})`}
                           >
-                            <User className="h-3.5 w-3.5" />
+                            <User className="h-[18px] w-[18px]" />
                           </button>
                         )}
                         <button
                           onClick={() =>
                             handleQuickCopySecret(item.id, "password")
                           }
-                          className="rounded-md border border-slate-700 p-1 text-slate-300 hover:border-purple-500/60 hover:bg-slate-800 hover:text-purple-300"
+                          className="rounded-md border border-slate-700 p-2 text-slate-300 hover:border-purple-500/60 hover:bg-slate-800 hover:text-purple-300"
                           title="Copy password (without revealing)"
                         >
-                          <KeyRound className="h-3.5 w-3.5" />
+                          <KeyRound className="h-[18px] w-[18px]" />
                         </button>
                         {showOtpQuickCopy && (
                           <button
                             onClick={() =>
                               handleQuickCopySecret(item.id, "otpSecret")
                             }
-                            className="rounded-md border border-slate-700 p-1 text-amber-400 hover:border-amber-500/60 hover:bg-slate-800"
+                            className="rounded-md border border-slate-700 p-2 text-amber-400 hover:border-amber-500/60 hover:bg-slate-800"
                             title="Copy 6-digit OTP code (without revealing)"
                           >
-                            <Clock className="h-3.5 w-3.5" />
+                            <Clock className="h-[18px] w-[18px]" />
                           </button>
                         )}
                       </div>
