@@ -9,7 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "adm-zip": "^0.7.2",
     "bcryptjs": "^3.0.3",
+    "csv-parse": "^7.0.3",
     "lucide-react": "^1.96.0",
     "next": "^15.2.4",
     "otplib": "^13.6.0",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.14",
+    "@types/adm-zip": "^0.5.8",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.13.10",
     "@types/pg": "^8.11.11",

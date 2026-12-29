@@ -7,7 +7,7 @@ import {
   requireAuth,
   UserRole,
 } from "@/lib/auth";
-import { encryptSecret } from "@/lib/vault-crypto";
+import { decryptSecret, encryptSecret } from "@/lib/vault-crypto";
 import { writeAuditLog } from "@/lib/audit";
 
 const updateCredentialSchema = z.object({
@@ -27,6 +27,9 @@ interface MetaRow {
   company_id: string | null;
   owner_user_id: string | null;
   min_role: UserRole;
+  ciphertext: Buffer | null;
+  iv: Buffer | null;
+  auth_tag: Buffer | null;
 }
 
 export async function PATCH(
@@ -40,9 +43,11 @@ export async function PATCH(
 
     const pool = getDbAppPool();
     const existingRes = await pool.query<MetaRow>(
-      `SELECT id, scope, company_id, owner_user_id, min_role
-       FROM vault.metadata
-       WHERE id = $1`,
+      `SELECT m.id, m.scope, m.company_id, m.owner_user_id, m.min_role,
+              s.ciphertext, s.iv, s.auth_tag
+       FROM vault.metadata m
+       LEFT JOIN vault.secrets s ON s.metadata_id = m.id
+       WHERE m.id = $1`,
       [id]
     );
 
@@ -73,9 +78,78 @@ export async function PATCH(
       }
     }
 
+    const secretChanged =
+      body.password !== undefined ||
+      body.otpSecret !== undefined ||
+      body.notes !== undefined;
+
+    let mergedOtp: string | undefined;
+
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+
+      if (secretChanged) {
+        let currentSecret: {
+          password?: string;
+          otpSecret?: string;
+          notes?: string;
+        } = {};
+        if (existing.ciphertext && existing.iv && existing.auth_tag) {
+          const raw = decryptSecret({
+            ciphertext: existing.ciphertext,
+            iv: existing.iv,
+            authTag: existing.auth_tag,
+          });
+          try {
+            currentSecret = JSON.parse(raw);
+          } catch {
+            currentSecret = { password: raw };
+          }
+        }
+
+        const nextPassword =
+          body.password !== undefined
+            ? body.password
+            : (currentSecret.password ?? "");
+        const nextOtp =
+          body.otpSecret !== undefined
+            ? (body.otpSecret?.trim() || "")
+            : (currentSecret.otpSecret ?? "");
+        const nextNotes =
+          body.notes !== undefined
+            ? (body.notes?.trim() || "")
+            : (currentSecret.notes ?? "");
+
+        mergedOtp = nextOtp;
+
+        const encrypted = encryptSecret(
+          JSON.stringify({
+            password: nextPassword,
+            otpSecret: nextOtp,
+            notes: nextNotes,
+          })
+        );
+
+        await client.query(
+          `INSERT INTO vault.secrets (metadata_id, ciphertext, iv, auth_tag, key_version, updated_at)
+           VALUES ($1, $2, $3, $4, $5, now())
+           ON CONFLICT (metadata_id) DO UPDATE SET
+             ciphertext = EXCLUDED.ciphertext,
+             iv = EXCLUDED.iv,
+             auth_tag = EXCLUDED.auth_tag,
+             key_version = EXCLUDED.key_version,
+             updated_at = now()`,
+          [
+            id,
+            encrypted.ciphertext,
+            encrypted.iv,
+            encrypted.authTag,
+            encrypted.keyVersion,
+          ]
+        );
+      }
+
       await client.query(
         `UPDATE vault.metadata
          SET title = COALESCE($1, title),
@@ -83,8 +157,9 @@ export async function PATCH(
              url = CASE WHEN $4::boolean THEN $5 ELSE url END,
              tags = COALESCE($6, tags),
              min_role = CASE WHEN scope = 'company' AND $7::app.user_role IS NOT NULL THEN $7::app.user_role ELSE min_role END,
+             has_otp = CASE WHEN $8::boolean THEN $9 ELSE has_otp END,
              updated_at = now()
-         WHERE id = $8`,
+         WHERE id = $10`,
         [
           body.title?.trim() ?? null,
           body.usernameHint !== undefined,
@@ -93,31 +168,11 @@ export async function PATCH(
           body.url?.trim() || null,
           body.tags ?? null,
           body.minRole ?? null,
+          mergedOtp !== undefined,
+          Boolean(mergedOtp),
           id,
         ]
       );
-
-      if (body.password !== undefined) {
-        const encrypted = encryptSecret(
-          JSON.stringify({
-            password: body.password,
-            otpSecret: body.otpSecret?.trim() || "",
-            notes: body.notes?.trim() || "",
-          })
-        );
-        await client.query(
-          `UPDATE vault.secrets
-           SET ciphertext = $1, iv = $2, auth_tag = $3, key_version = $4, updated_at = now()
-           WHERE metadata_id = $5`,
-          [
-            encrypted.ciphertext,
-            encrypted.iv,
-            encrypted.authTag,
-            encrypted.keyVersion,
-            id,
-          ]
-        );
-      }
 
       await client.query("COMMIT");
     } catch (err) {
@@ -136,7 +191,7 @@ export async function PATCH(
       headers: req.headers,
       metadata: {
         scope: existing.scope,
-        secretUpdated: body.password !== undefined,
+        secretUpdated: secretChanged,
       },
     });
 

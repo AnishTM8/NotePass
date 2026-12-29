@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const user = await requireAuth(req.headers);
 
     const res = await queryApp(
-      `SELECT id, scope, owner_user_id, title, username_hint, url, tags, created_at, updated_at
+      `SELECT id, scope, owner_user_id, title, username_hint, url, tags, has_otp, created_at, updated_at
        FROM vault.metadata
        WHERE scope = 'personal' AND owner_user_id = $1 AND is_archived = FALSE
        ORDER BY title ASC`,
@@ -54,17 +54,19 @@ export async function POST(req: NextRequest) {
 
     try {
       await client.query("BEGIN");
+      const hasOtp = Boolean(body.otpSecret?.trim());
       const metaRes = await client.query<{ id: string }>(
         `INSERT INTO vault.metadata
-           (scope, owner_user_id, title, username_hint, url, tags, min_role, created_by)
-         VALUES ('personal', $1, $2, $3, $4, $5, 'readonly', $1)
-         RETURNING id, scope, owner_user_id, title, username_hint, url, tags, created_at, updated_at`,
+           (scope, owner_user_id, title, username_hint, url, tags, min_role, has_otp, created_by)
+         VALUES ('personal', $1, $2, $3, $4, $5, 'readonly', $6, $1)
+         RETURNING id, scope, owner_user_id, title, username_hint, url, tags, has_otp, created_at, updated_at`,
         [
           user.id,
           body.title.trim(),
           body.usernameHint?.trim() || null,
           body.url?.trim() || null,
           body.tags,
+          hasOtp,
         ]
       );
 

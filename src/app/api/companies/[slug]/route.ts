@@ -41,7 +41,7 @@ export async function GET(
         [company.id]
       ),
       queryApp(
-        `SELECT id, title, username_hint, url, asset_id, doc_id, tags, min_role, is_archived, archived_at, updated_at
+        `SELECT id, title, username_hint, url, asset_id, doc_id, tags, min_role, has_otp, is_archived, archived_at, updated_at
          FROM vault.metadata
          WHERE company_id = $1 AND scope = 'company'
          ORDER BY is_archived ASC, title ASC`,

@@ -72,7 +72,7 @@ export default function CompaniesPage() {
             {(user.role === "admin" || user.role === "tech") && (
               <button
                 onClick={() => setModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-sky-500"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-purple-500"
               >
                 <Plus className="h-4 w-4" />
                 New Company
@@ -92,11 +92,11 @@ export default function CompaniesPage() {
                 <Link
                   key={c.id}
                   href={`/companies/${c.slug}`}
-                  className="group rounded-xl border border-slate-800 bg-slate-900 p-5 transition hover:border-sky-500/60"
+                  className="group rounded-xl border border-slate-800 bg-slate-900 p-5 transition hover:border-purple-500/60"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Building2 className="h-5 w-5 text-sky-400" />
-                    <h2 className="text-lg font-semibold text-white group-hover:text-sky-300">
+                    <Building2 className="h-5 w-5 text-purple-400" />
+                    <h2 className="text-lg font-semibold text-white group-hover:text-purple-300">
                       {c.name}
                     </h2>
                   </div>
@@ -167,7 +167,7 @@ export default function CompaniesPage() {
                   </button>
                   <button
                     type="submit"
-                    className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500"
+                    className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500"
                   >
                     Create
                   </button>

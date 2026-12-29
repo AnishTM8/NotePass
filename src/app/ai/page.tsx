@@ -75,7 +75,7 @@ export default function AiAssistantPage() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <h1 className="flex items-center gap-2 text-2xl font-semibold text-white">
-                <Bot className="h-6 w-6 text-sky-400" />
+                <Bot className="h-6 w-6 text-purple-400" />
                 Air-Gapped AI Assistant
               </h1>
               <p className="text-xs text-slate-400">
@@ -113,7 +113,7 @@ export default function AiAssistantPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500 disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
                 {loading ? "Thinking..." : "Ask"}
@@ -131,7 +131,7 @@ export default function AiAssistantPage() {
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-sky-400">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-purple-400">
                     AI Answer
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export default function AiAssistantPage() {
                       <Link
                         key={c.id}
                         href={`/companies/${c.slug}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-500"
+                        className="inline-flex items-center gap-1 rounded-md bg-purple-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-purple-500"
                       >
                         View entire company workspace ({c.name})
                         <ExternalLink className="h-3 w-3" />
@@ -165,7 +165,7 @@ export default function AiAssistantPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-sky-300">
+                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-purple-300">
                               {cit.type}
                             </span>
                             <span className="text-sm font-medium text-white">
@@ -183,7 +183,7 @@ export default function AiAssistantPage() {
                         </div>
                         <Link
                           href={`/companies/${cit.companySlug}`}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-sky-500/40 px-2.5 py-1 text-xs font-medium text-sky-300 hover:bg-sky-500/10"
+                          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-purple-500/40 px-2.5 py-1 text-xs font-medium text-purple-300 hover:bg-purple-500/10"
                         >
                           View entire company workspace
                           <ExternalLink className="h-3 w-3" />

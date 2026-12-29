@@ -29,6 +29,29 @@ export async function PATCH(
       );
     }
 
+    if (body.isActive === false || (body.role !== undefined && body.role !== "admin")) {
+      const targetRes = await queryApp<{ role: string; is_active: boolean }>(
+        "SELECT role, is_active FROM app.users WHERE id = $1",
+        [id]
+      );
+      const target = targetRes.rows[0];
+      if (!target) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
+      if (target.role === "admin" && target.is_active) {
+        const otherAdmins = await queryApp<{ count: string }>(
+          "SELECT COUNT(*)::text AS count FROM app.users WHERE role = 'admin' AND is_active = TRUE AND id <> $1",
+          [id]
+        );
+        if (Number(otherAdmins.rows[0]?.count ?? "0") === 0) {
+          return NextResponse.json(
+            { error: "Cannot deactivate or demote the last active admin account" },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     const updates: string[] = [];
     const values: unknown[] = [];
 

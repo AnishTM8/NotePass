@@ -243,7 +243,7 @@ export default function CompanyWorkspacePage({
           },
           {
             key: "vault",
-            label: `Vault (${activeVault.length})`,
+            label: `Passwords (${activeVault.length})`,
             icon: <KeyRound className="h-4 w-4" />,
           },
           {
@@ -281,24 +281,28 @@ export default function CompanyWorkspacePage({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-1 border-b border-slate-800 pb-2">
-              {tabs.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                    tab === t.key
-                      ? "bg-sky-500/15 text-sky-300"
-                      : "text-slate-400 hover:bg-slate-900 hover:text-white"
-                  }`}
-                >
-                  {t.icon}
-                  {t.label}
-                </button>
-              ))}
-            </div>
+            <div className="flex flex-col gap-6 md:flex-row">
+              <aside className="w-full shrink-0 md:w-56">
+                <nav className="sticky top-20 flex flex-row flex-wrap gap-1 rounded-xl border border-slate-800 bg-slate-900 p-2 md:flex-col">
+                  {tabs.map((t) => (
+                    <button
+                      key={t.key}
+                      onClick={() => setTab(t.key)}
+                      className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
+                        tab === t.key
+                          ? "bg-purple-500/15 text-purple-300"
+                          : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                      }`}
+                    >
+                      {t.icon}
+                      <span>{t.label}</span>
+                    </button>
+                  ))}
+                </nav>
+              </aside>
 
-            {tab === "overview" && (
+              <div className="min-w-0 flex-1">
+                {tab === "overview" && (
               <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <h2 className="text-sm font-semibold text-white">
                   Workspace Notes
@@ -314,7 +318,7 @@ export default function CompanyWorkspacePage({
                 {canEdit && (
                   <button
                     onClick={saveOverview}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500"
                   >
                     <Save className="h-4 w-4" />
                     Save Notes
@@ -380,7 +384,7 @@ export default function CompanyWorkspacePage({
                     />
                     <button
                       type="submit"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500"
                     >
                       <Plus className="h-4 w-4" />
                       Add Asset
@@ -410,7 +414,7 @@ export default function CompanyWorkspacePage({
                           <td className="p-3 font-mono text-slate-300">
                             {a.hostname ?? "-"}
                           </td>
-                          <td className="p-3 font-mono text-sky-300">
+                          <td className="p-3 font-mono text-purple-300">
                             {a.ip_address ?? "-"}
                           </td>
                           <td className="p-3 text-slate-300">
@@ -452,7 +456,7 @@ export default function CompanyWorkspacePage({
                           });
                           setDocStatus(null);
                         }}
-                        className="rounded bg-sky-600 px-2 py-1 text-xs text-white"
+                        className="rounded bg-purple-600 px-2 py-1 text-xs text-white"
                       >
                         New Doc
                       </button>
@@ -476,7 +480,7 @@ export default function CompanyWorkspacePage({
                           }}
                           className={`text-left text-sm ${
                             selectedDocId === d.id
-                              ? "font-semibold text-sky-300"
+                              ? "font-semibold text-purple-300"
                               : "text-slate-300 hover:text-white"
                           }`}
                         >
@@ -539,7 +543,7 @@ export default function CompanyWorkspacePage({
                     {canEdit && (
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500"
                       >
                         <Save className="h-4 w-4" />
                         {selectedDocId ? "Update Doc" : "Create Doc"}
@@ -563,7 +567,7 @@ export default function CompanyWorkspacePage({
             {tab === "attachments" && (
               <div className="space-y-4">
                 {canEdit && (
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500">
                     <Paperclip className="h-4 w-4" />
                     {uploading ? "Uploading..." : "Upload File (max 25 MB)"}
                     <input
@@ -706,6 +710,8 @@ export default function CompanyWorkspacePage({
                 )}
               </div>
             )}
+              </div>
+            </div>
           </div>
         );
       }}

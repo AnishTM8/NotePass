@@ -34,7 +34,7 @@ export async function GET(
     }
 
     const res = await queryApp(
-      `SELECT id, scope, company_id, title, username_hint, url, asset_id, doc_id, tags, min_role, created_at, updated_at
+      `SELECT id, scope, company_id, title, username_hint, url, asset_id, doc_id, tags, min_role, has_otp, created_at, updated_at
        FROM vault.metadata
        WHERE company_id = $1 AND scope = 'company' AND is_archived = FALSE
        ORDER BY title ASC`,
@@ -74,11 +74,12 @@ export async function POST(
 
     try {
       await client.query("BEGIN");
+      const hasOtp = Boolean(body.otpSecret?.trim());
       const metaRes = await client.query<{ id: string }>(
         `INSERT INTO vault.metadata
-           (scope, company_id, title, username_hint, url, asset_id, doc_id, tags, min_role, created_by)
-         VALUES ('company', $1, $2, $3, $4, $5, $6, $7, $8, $9)
-         RETURNING id, scope, company_id, title, username_hint, url, asset_id, doc_id, tags, min_role, created_at, updated_at`,
+           (scope, company_id, title, username_hint, url, asset_id, doc_id, tags, min_role, has_otp, created_by)
+         VALUES ('company', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING id, scope, company_id, title, username_hint, url, asset_id, doc_id, tags, min_role, has_otp, created_at, updated_at`,
         [
           company.id,
           body.title.trim(),
@@ -88,6 +89,7 @@ export async function POST(
           body.docId ?? null,
           body.tags,
           body.minRole,
+          hasOtp,
           user.id,
         ]
       );

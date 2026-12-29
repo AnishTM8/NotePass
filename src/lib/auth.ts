@@ -234,10 +234,21 @@ export async function requireAuth(
 
 export function authErrorResponse(err: unknown): NextResponse {
   if (err instanceof AuthError) {
-    return NextResponse.json(
+    const res = NextResponse.json(
       { error: err.message, code: err.code },
       { status: err.status }
     );
+    if (err.status === 401) {
+      res.cookies.set({
+        name: SESSION_COOKIE_NAME,
+        value: "",
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+      });
+    }
+    return res;
   }
   console.error("[notepass] API error:", err);
   return NextResponse.json(

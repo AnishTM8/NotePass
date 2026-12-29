@@ -143,7 +143,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
         <div className="mb-6 flex items-center gap-2.5">
-          <ShieldCheck className="h-6 w-6 text-sky-400" />
+          <ShieldCheck className="h-6 w-6 text-purple-400" />
           <div>
             <h1 className="text-xl font-semibold text-white">Notepass</h1>
             <p className="text-xs text-slate-400">
@@ -174,14 +174,14 @@ export default function LoginPage() {
             </div>
             <button
               onClick={() => router.replace("/companies")}
-              className="w-full rounded-lg bg-sky-600 py-2 text-sm font-medium text-white hover:bg-sky-500"
+              className="w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-500"
             >
               Continue to Workspace
             </button>
           </div>
         ) : mode === "bootstrap" ? (
           <form onSubmit={handleBootstrap} className="space-y-4">
-            <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-200">
+            <div className="rounded-lg border border-purple-500/30 bg-purple-500/10 p-3 text-xs text-purple-200">
               Initial setup: create the first administrator account. Public
               sign-up is disabled thereafter.
             </div>
@@ -217,7 +217,7 @@ export default function LoginPage() {
             </label>
             <button
               type="submit"
-              className="w-full rounded-lg bg-sky-600 py-2 text-sm font-medium text-white hover:bg-sky-500"
+              className="w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-500"
             >
               Create Admin Account
             </button>
@@ -247,7 +247,7 @@ export default function LoginPage() {
             </label>
             <button
               type="submit"
-              className="w-full rounded-lg bg-sky-600 py-2 text-sm font-medium text-white hover:bg-sky-500"
+              className="w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-500"
             >
               Sign In
             </button>
@@ -279,7 +279,7 @@ export default function LoginPage() {
             </label>
             <button
               type="submit"
-              className="w-full rounded-lg bg-sky-600 py-2 text-sm font-medium text-white hover:bg-sky-500"
+              className="w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-500"
             >
               Verify &amp; Enable 2FA
             </button>
@@ -302,7 +302,7 @@ export default function LoginPage() {
             />
             <button
               type="submit"
-              className="w-full rounded-lg bg-sky-600 py-2 text-sm font-medium text-white hover:bg-sky-500"
+              className="w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-500"
             >
               Verify
             </button>

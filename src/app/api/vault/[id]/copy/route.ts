@@ -7,12 +7,14 @@ import {
   requireAuth,
   UserRole,
 } from "@/lib/auth";
+import { decryptSecret } from "@/lib/vault-crypto";
 import { writeAuditLog } from "@/lib/audit";
 
 const copySchema = z.object({
   field: z
     .enum(["password", "username", "otpSecret", "notes", "url"])
     .default("password"),
+  returnValue: z.boolean().optional().default(false),
 });
 
 export async function POST(
@@ -31,10 +33,15 @@ export async function POST(
       owner_user_id: string | null;
       title: string;
       min_role: UserRole;
+      ciphertext: Buffer;
+      iv: Buffer;
+      auth_tag: Buffer;
     }>(
-      `SELECT id, scope, company_id, owner_user_id, title, min_role
-       FROM vault.metadata
-       WHERE id = $1`,
+      `SELECT m.id, m.scope, m.company_id, m.owner_user_id, m.title, m.min_role,
+              s.ciphertext, s.iv, s.auth_tag
+       FROM vault.metadata m
+       LEFT JOIN vault.secrets s ON s.metadata_id = m.id
+       WHERE m.id = $1`,
       [id]
     );
 
@@ -54,6 +61,33 @@ export async function POST(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    let value: string | undefined;
+    if (
+      body.returnValue &&
+      (body.field === "password" ||
+        body.field === "otpSecret" ||
+        body.field === "notes") &&
+      row.ciphertext
+    ) {
+      const plaintext = decryptSecret({
+        ciphertext: row.ciphertext,
+        iv: row.iv,
+        authTag: row.auth_tag,
+      });
+      let parsed: { password?: string; otpSecret?: string; notes?: string };
+      try {
+        parsed = JSON.parse(plaintext);
+      } catch {
+        parsed = { password: plaintext, otpSecret: "", notes: "" };
+      }
+      value =
+        body.field === "password"
+          ? (parsed.password ?? "")
+          : body.field === "otpSecret"
+            ? (parsed.otpSecret ?? "")
+            : (parsed.notes ?? "");
+    }
+
     await writeAuditLog({
       userId: user.id,
       companyId: row.company_id,
@@ -64,7 +98,9 @@ export async function POST(
       metadata: { scope: row.scope, title: row.title, field: body.field },
     });
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json(
+      value !== undefined ? { ok: true, value } : { ok: true }
+    );
   } catch (err) {
     return authErrorResponse(err);
   }

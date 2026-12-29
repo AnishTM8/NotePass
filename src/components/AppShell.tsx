@@ -10,8 +10,10 @@ import {
   ExternalLink,
   KeyRound,
   LogOut,
+  Moon,
   Search,
   ShieldCheck,
+  Sun,
   Users,
 } from "lucide-react";
 
@@ -51,7 +53,30 @@ export function AppShell({
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("notepass-theme");
+    if (saved === "light") {
+      setTheme("light");
+      document.documentElement.classList.add("light");
+    } else {
+      setTheme("dark");
+      document.documentElement.classList.remove("light");
+    }
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    localStorage.setItem("notepass-theme", next);
+    if (next === "light") {
+      document.documentElement.classList.add("light");
+    } else {
+      document.documentElement.classList.remove("light");
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -155,7 +180,7 @@ export function AppShell({
               href="/companies"
               className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white"
             >
-              <ShieldCheck className="h-5 w-5 text-sky-400" />
+              <ShieldCheck className="h-5 w-5 text-purple-400" />
               Notepass
             </Link>
             <nav className="hidden items-center gap-1 md:flex">
@@ -168,7 +193,7 @@ export function AppShell({
                     href={item.href}
                     className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                       active
-                        ? "bg-sky-500/15 text-sky-300"
+                        ? "bg-purple-500/15 text-purple-300"
                         : "text-slate-300 hover:bg-slate-800 hover:text-white"
                     }`}
                   >
@@ -189,7 +214,7 @@ export function AppShell({
                 onFocus={() => results.length > 0 && setSearchOpen(true)}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search companies, docs, assets, vault..."
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-purple-500 focus:outline-none"
               />
             </div>
 
@@ -212,7 +237,7 @@ export function AppShell({
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-sky-300">
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-purple-300">
                           {r.type}
                         </span>
                         <span className="truncate text-sm font-medium text-white">
@@ -228,7 +253,7 @@ export function AppShell({
                     <Link
                       href={`/companies/${r.companySlug}`}
                       onClick={() => setSearchOpen(false)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-md bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-500"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-md bg-purple-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-purple-500"
                     >
                       View entire company workspace
                       <ExternalLink className="h-3 w-3" />
@@ -240,6 +265,17 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={toggleTheme}
+              className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800 hover:text-white"
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
             <Link
               href="/login?enroll=1"
               className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
